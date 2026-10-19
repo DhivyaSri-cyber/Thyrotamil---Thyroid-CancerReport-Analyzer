@@ -8,7 +8,6 @@ const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
 
 const app = express();
-app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || true }));
 app.use(express.json({ limit: '1mb' }));
@@ -20,6 +19,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/notifications', notifications);
 app.use('/api/reminders', reminders);
+app.use('/api/cron', require('./routes/cron'));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // Serve the built React app in production
