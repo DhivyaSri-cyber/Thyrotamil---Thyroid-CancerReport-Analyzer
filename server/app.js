@@ -10,6 +10,17 @@ const app = express();
 
 app.set('trust proxy', 1);
 
+const connectDB = require('./config/db');
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('Database connection middleware error:', err.message);
+    res.status(500).json({ message: 'டேட்டாபேஸ் இணைப்பு தோல்வியடைந்தது' });
+  }
+});
+
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || true }));
 app.use(express.json({ limit: '1mb' }));
