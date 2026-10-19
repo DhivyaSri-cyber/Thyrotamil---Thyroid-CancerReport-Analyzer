@@ -1,4 +1,4 @@
-const BASE = 'https://thyrotamil-br3thqor2-dhivyasri0308-3933.vercel.app/api';
+const BASE = 'https://thyrotamil-api.vercel.app/api';
 
 export const getToken = () => localStorage.getItem('tm_token');
 export const setToken = (t) => (t ? localStorage.setItem('tm_token', t) : localStorage.removeItem('tm_token'));
