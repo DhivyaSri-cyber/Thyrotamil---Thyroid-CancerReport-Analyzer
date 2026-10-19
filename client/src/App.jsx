@@ -42,7 +42,7 @@ export default function App() {
             // சப்ஸ்கிரிப்ஷனை சர்வரில் சேமிக்க அனுப்புதல்
             await fetch('/api/auth/save-subscription', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json','Authorization': `Bearer ${token}` },
               body: JSON.stringify(subscription)
             });
           } catch (err) {
