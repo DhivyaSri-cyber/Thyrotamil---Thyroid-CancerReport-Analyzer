@@ -18,7 +18,7 @@ function Private({ children }) {
 }
 
 export default function App() {
-  const { user } = useAuth();
+  const { user, token: authToken } = useAuth();
 
   // வலைத்தளம் மூடப்பட்டிருந்தாலும் நோட்டிபிகேஷன் வர Service Worker மற்றும் Push Subscription பதிவு செய்தல்
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function App() {
 
           try {
             // லோக்கல் ஸ்டோரேஜில் இருந்து டோக்கனை எடுத்தல்
-            const token = localStorage.getItem('token') || user?.token;
+            const token = authToken || user?.token || localStorage.getItem('token');
             if (!token) {
               console.warn('Token not found, skipping subscription registration');
               return;
