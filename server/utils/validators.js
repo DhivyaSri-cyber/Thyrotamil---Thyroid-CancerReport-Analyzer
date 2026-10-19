@@ -1,15 +1,13 @@
-function validatePassword(password) {
-  if (typeof password !== 'string') {
-    return false;
-  }
+﻿const strongPassword = (p) =>
+  typeof p === 'string' &&
+  p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
 
-  return (
-    password.length >= 8 &&
-    /[A-Z]/.test(password) &&
-    /[a-z]/.test(password) &&
-    /[0-9]/.test(password) &&
-    /[^A-Za-z0-9]/.test(password)
-  );
-}
+const isValidEmail = (e) => typeof e === 'string' && /^\S+@\S+\.\S+$/.test(e);
 
-module.exports = { validatePassword };
+// Destructuring மற்றும் Direct import இரண்டிற்கும் பொருந்தும் வகையில்:
+strongPassword.strongPassword = strongPassword;
+strongPassword.validatePassword = strongPassword;
+strongPassword.isValidEmail = isValidEmail;
+strongPassword.validateEmail = isValidEmail;
+
+module.exports = strongPassword;
