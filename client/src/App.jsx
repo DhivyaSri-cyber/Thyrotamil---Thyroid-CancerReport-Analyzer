@@ -26,25 +26,42 @@ export default function App() {
       navigator.serviceWorker.register('/sw.js')
         .then(async (reg) => {
           console.log('Service Worker registered successfully', reg);
-          
-          // உங்கள் .env கோப்பில் உள்ள PUBLIC_VAPID_KEY-ஐ இங்கே கொடுக்கவும்
-          const PUBLIC_VAPID_KEY = 'BLoC3x9lTm0SiLTPQPnq2Vhr0Hz1cv4UZeqKO64q5u2P_m6Q_1m07VLRgfNd2ctun9W4TZF4mpZ_fSDHyQ65Dl8'; 
-          
+
+          // உங்களிடம் உள்ள உண்மையான Public VAPID Key-ஐ இங்கே உள்ளிடவும் (BN... எனத் தொடங்கும்)
+          const PUBLIC_VAPID_KEY = 'BLoC3x9lTm0SiLTPQPnq2Vhr0Hz1cv4UZeqKO64q5u2P_m6Q_1m07VLRgfNd2ctun9W4TZF4mpZ_fSDHyQ65Dl8';
+
           try {
+            // லோக்கல் ஸ்டோரேஜில் இருந்து டோக்கனை எடுத்தல்
+            const token = localStorage.getItem('token') || user?.token;
+            if (!token) {
+              console.warn('Token not found, skipping subscription registration');
+              return;
+            }
+
             let subscription = await reg.pushManager.getSubscription();
             if (!subscription) {
-              const convertedKey = urlBase64ToUint8Array(PUBLIC_VAPID_KEY);
+              const convertedKey = urlBase64ToUint8Array(PUBLIC_VAPID_KEY.trim());
               subscription = await reg.pushManager.subscribe({
                 userVisibleOnly: true,
                 applicationServerKey: convertedKey
               });
             }
-            // சப்ஸ்கிரிப்ஷனை சர்வரில் சேமிக்க அனுப்புதல்
-            await fetch('/api/auth/save-subscription', {
+
+            // சப்ஸ்கிரிப்ஷனை டோக்கனுடன் சர்வரில் சேமிக்க அனுப்புதல்
+            const res = await fetch('/api/auth/save-subscription', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json','Authorization': `Bearer ${token}` },
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
               body: JSON.stringify(subscription)
             });
+
+            if (res.ok) {
+              console.log('Push subscription saved successfully');
+            } else {
+              console.error('Failed to save subscription:', res.status);
+            }
           } catch (err) {
             console.error('Push subscription error:', err);
           }
@@ -57,8 +74,8 @@ export default function App() {
     <>
       {user && <Navbar />}
       <Routes>
-        <Route path="/forgot-password" element={user ? <Navigate to="/" /> : <ForgotPassword />}/>
-        <Route path="/reset-password/:token" element={user ? <Navigate to="/" /> : <ResetPassword />}/>
+        <Route path="/forgot-password" element={user ? <Navigate to="/" /> : <ForgotPassword />} />
+        <Route path="/reset-password/:token" element={user ? <Navigate to="/" /> : <ResetPassword />} />
         <Route path="/login" element={user ? <Navigate to="/" /> : <Auth mode="login" />} />
         <Route path="/register" element={user ? <Navigate to="/" /> : <Auth mode="register" />} />
         <Route path="/" element={<Private><Dashboard /></Private>} />
