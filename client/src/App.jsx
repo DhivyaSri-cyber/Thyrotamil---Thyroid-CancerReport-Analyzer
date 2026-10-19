@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
+import { getToken } from './api.js';
 import Navbar from './components/Navbar.jsx';
 import Auth from './pages/Auth.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -32,11 +33,12 @@ export default function App() {
 
           try {
             // லோக்கல் ஸ்டோரேஜில் இருந்து டோக்கனை எடுத்தல்
-            const token = authToken || user?.token || localStorage.getItem('token');
+            const token = getToken();
             if (!token) {
               console.warn('Token not found, skipping subscription registration');
               return;
             }
+            
 
             let subscription = await reg.pushManager.getSubscription();
             if (!subscription) {
