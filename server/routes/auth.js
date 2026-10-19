@@ -332,5 +332,29 @@ router.post('/save-subscription', auth, async (req, res) => {
   }
 });
 
+// TEMPORARY - delete after testing
+router.get('/debug-mail', async (req, res) => {
+  const nodemailer = require('nodemailer');
+  const e = process.env;
+  const port = Number(e.SMTP_PORT) || 465;
+  const info = {
+    hasSMTP_HOST: !!e.SMTP_HOST,
+    hasSMTP_USER: !!e.SMTP_USER,
+    hasSMTP_PASS: !!e.SMTP_PASS,
+    passLength: (e.SMTP_PASS || '').length, // a Gmail App Password has 16 characters
+    port,
+    clientOrigin: e.CLIENT_ORIGIN || '(missing)',
+    mongoHasDbName: /^mongodb(\+srv)?:\/\/[^/]+\/[^/?]+/.test(e.MONGODB_URI || ''),
+    users: await User.countDocuments().catch(() => 'db error'),
+  };
+  try {
+    const t = nodemailer.createTransport({ host: e.SMTP_HOST, port, secure: port === 465, auth: { user: e.SMTP_USER, pass: e.SMTP_PASS } });
+    await t.verify();
+    info.smtpLogin = 'OK';
+  } catch (err) {
+    info.smtpLogin = 'FAILED: ' + err.message;
+  }
+  res.json(info);
+});
 module.exports = router;
 
