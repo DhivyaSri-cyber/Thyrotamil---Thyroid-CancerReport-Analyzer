@@ -1,6 +1,6 @@
-# தைராய்டு மித்ரா – Thyroid Report AI (Tamil)
+# தைராய்டு மித்ரா – Thyroid Cancer Report AI (Tamil)
 
-A MERN web app that reads a thyroid blood-test report (PDF / JPG / PNG), analyses it with Gemini AI,
+A MERN web app that reads a thyroid cancer report (PDF / JPG / PNG), analyses it with Gemini AI,
 and explains everything **in Tamil – text and voice**. The whole UI is in Tamil.
 
 ```
